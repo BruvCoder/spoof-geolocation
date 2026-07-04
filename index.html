@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>You uninstalled GeoSpoof</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f172a; color: #f8fafc;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: #1e293b; border: 1px solid #334155;
+    border-radius: 20px; padding: 48px 40px;
+    max-width: 520px; width: 100%;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+  }
+  .icon { font-size: 48px; margin-bottom: 20px; }
+  h1 { font-size: 24px; font-weight: 700; margin-bottom: 10px; color: #f8fafc; }
+  .sub { font-size: 15px; color: #94a3b8; margin-bottom: 32px; line-height: 1.6; }
+
+  .reasons { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .reason {
+    display: flex; align-items: center; gap: 14px;
+    background: #0f172a; border: 1px solid #334155;
+    border-radius: 12px; padding: 14px 16px;
+    cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .reason:hover { border-color: #38bdf8; background: rgba(56,189,248,0.05); }
+  .reason.selected { border-color: #38bdf8; background: rgba(56,189,248,0.1); }
+  .reason-radio {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid #475569; flex-shrink: 0; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .reason.selected .reason-radio { border-color: #38bdf8; background: #38bdf8; }
+  .reason.selected .reason-radio::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #0f172a; display: block; }
+  .reason-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+
+  .other-wrap { margin-bottom: 28px; display: none; }
+  .other-wrap.show { display: block; }
+  textarea {
+    width: 100%; background: #0f172a; border: 1px solid #334155;
+    border-radius: 12px; padding: 14px 16px; color: #f8fafc;
+    font-size: 14px; font-family: inherit; resize: vertical;
+    min-height: 90px; outline: none; transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: #38bdf8; }
+  textarea::placeholder { color: #475569; }
+
+  .submit-btn {
+    width: 100%; padding: 14px; background: #0ea5e9; color: #fff;
+    border: none; border-radius: 12px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; font-family: inherit;
+  }
+  .submit-btn:hover { background: #38bdf8; transform: translateY(-1px); }
+  .submit-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; transform: none; }
+
+  .reinstall {
+    text-align: center; margin-top: 20px;
+    font-size: 13px; color: #64748b;
+  }
+  .reinstall a { color: #38bdf8; text-decoration: none; }
+  .reinstall a:hover { text-decoration: underline; }
+
+  .thanks {
+    text-align: center; padding: 20px 0; display: none;
+  }
+  .thanks .thanks-icon { font-size: 48px; margin-bottom: 12px; }
+  .thanks h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .thanks p { font-size: 14px; color: #94a3b8; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="formSection">
+    <div class="icon">😢</div>
+    <h1>Sorry to see you go</h1>
+    <p class="sub">We're constantly improving GeoSpoof. Could you tell us why you uninstalled? It takes 10 seconds and directly shapes what we build next.</p>
+
+    <div class="reasons" id="reasons">
+      <div class="reason" data-value="not_working">
+        <div class="reason-radio"></div>
+        <span class="reason-text">It didn't work on the sites I needed</span>
+      </div>
+      <div class="reason" data-value="too_complex">
+        <div class="reason-radio"></div>
+        <span class="reason-text">Too complicated to use</span>
+      </div>
+      <div class="reason" data-value="missing_feature">
+        <div class="reason-radio"></div>
+        <span class="reason-text">Missing a feature I needed</span>
+      </div>
+      <div class="reason" data-value="found_alternative">
+        <div class="reason-radio"></div>
+        <span class="reason-text">Found a better alternative</span>
+      </div>
+      <div class="reason" data-value="privacy_concern">
+        <div class="reason-radio"></div>
+        <span class="reason-text">Had privacy concerns about the extension</span>
+      </div>
+      <div class="reason" data-value="no_longer_needed">
+        <div class="reason-radio"></div>
+        <span class="reason-text">I no longer need this type of tool</span>
+      </div>
+      <div class="reason" data-value="other">
+        <div class="reason-radio"></div>
+        <span class="reason-text">Other reason</span>
+      </div>
+    </div>
+
+    <div class="other-wrap" id="otherWrap">
+      <textarea id="otherText" placeholder="Tell us what went wrong or what you'd need to come back…"></textarea>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" disabled>Send feedback</button>
+
+    <p class="reinstall">Changed your mind? <a href="https://chromewebstore.google.com/detail/YOUR_EXTENSION_ID" target="_blank">Reinstall GeoSpoof →</a></p>
+  </div>
+
+  <div class="thanks" id="thanksSection">
+    <div class="thanks-icon">🙏</div>
+    <h2>Thanks for the feedback</h2>
+    <p>This goes directly to the developer. We read every single response and use it to improve GeoSpoof.<br><br>If you ever need geolocation spoofing again, we'll be here.</p>
+  </div>
+</div>
+
+<script>
+  let selected = null;
+
+  document.querySelectorAll('.reason').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.reason').forEach(r => r.classList.remove('selected'));
+      el.classList.add('selected');
+      selected = el.dataset.value;
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('otherWrap').classList.toggle('show', selected === 'other');
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', async () => {
+    const reason = selected;
+    const other = document.getElementById('otherText').value.trim();
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+
+    // Send to your backend / Google Form / Formspark
+    // Replace this URL with your actual endpoint
+    try {
+      await fetch('https://formspree.io/f/YOUR_FORM_ID', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ reason, other, ts: new Date().toISOString() })
+      });
+    } catch (e) {
+      // Still show thanks even if fetch fails — don't punish user for network issues
+    }
+
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('thanksSection').style.display = 'block';
+  });
+</script>
+</body>
+</html>
