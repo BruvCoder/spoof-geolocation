@@ -40,16 +40,17 @@
   .reason.selected .reason-radio::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #0f172a; display: block; }
   .reason-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
 
-  .other-wrap { margin-bottom: 28px; display: none; }
-  .other-wrap.show { display: block; }
-  textarea {
+  /* Updated details wrapper to handle both text area and email */
+  .details-wrap { margin-bottom: 28px; display: none; }
+  .details-wrap.show { display: block; }
+  .details-wrap input, .details-wrap textarea {
     width: 100%; background: #0f172a; border: 1px solid #334155;
     border-radius: 12px; padding: 14px 16px; color: #f8fafc;
-    font-size: 14px; font-family: inherit; resize: vertical;
-    min-height: 90px; outline: none; transition: border-color 0.2s;
+    font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s;
   }
-  textarea:focus { border-color: #38bdf8; }
-  textarea::placeholder { color: #475569; }
+  .details-wrap input:focus, .details-wrap textarea:focus { border-color: #38bdf8; }
+  .details-wrap input::placeholder, .details-wrap textarea::placeholder { color: #475569; }
+  .details-wrap textarea { resize: vertical; min-height: 90px; margin-bottom: 12px; }
 
   .submit-btn {
     width: 100%; padding: 14px; background: #0ea5e9; color: #fff;
@@ -112,8 +113,10 @@
       </div>
     </div>
 
-    <div class="other-wrap" id="otherWrap">
-      <textarea id="otherText" placeholder="Tell us what went wrong or what you'd need to come back…"></textarea>
+    <!-- New Details Wrapper -->
+    <div class="details-wrap" id="detailsWrap">
+      <textarea id="detailsText" placeholder="Tell us more..."></textarea>
+      <input type="email" id="userEmail" placeholder="Your email (optional, if you'd like a reply)" />
     </div>
 
     <button class="submit-btn" id="submitBtn" disabled>Send feedback</button>
@@ -131,33 +134,53 @@
 <script>
   let selected = null;
 
+  // Dynamic placeholders based on the selected reason
+  const placeholders = {
+    'not_working': 'Which sites were you trying to use it on?',
+    'too_complex': 'What part felt confusing or hard to use?',
+    'missing_feature': 'What feature were you looking for?',
+    'found_alternative': 'Which alternative did you switch to? (Optional)',
+    'privacy_concern': 'What specific privacy concerns did you have?',
+    'no_longer_needed': 'Tell us a bit more... (Optional)',
+    'other': 'Tell us what went wrong or what you\'d need to come back...'
+  };
+
   document.querySelectorAll('.reason').forEach(el => {
     el.addEventListener('click', () => {
       document.querySelectorAll('.reason').forEach(r => r.classList.remove('selected'));
       el.classList.add('selected');
       selected = el.dataset.value;
+      
       document.getElementById('submitBtn').disabled = false;
-      document.getElementById('otherWrap').classList.toggle('show', selected === 'other');
+      
+      // Show the details wrap and update the placeholder text dynamically
+      const detailsWrap = document.getElementById('detailsWrap');
+      const detailsText = document.getElementById('detailsText');
+      
+      detailsWrap.classList.add('show');
+      detailsText.placeholder = placeholders[selected] || 'Tell us more...';
+      detailsText.focus(); // Optional: immediately focus the text box so they can type
     });
   });
 
   document.getElementById('submitBtn').addEventListener('click', async () => {
     const reason = selected;
-    const other = document.getElementById('otherText').value.trim();
+    const details = document.getElementById('detailsText').value.trim();
+    const email = document.getElementById('userEmail').value.trim();
+    
     const btn = document.getElementById('submitBtn');
     btn.textContent = 'Sending…';
     btn.disabled = true;
 
-    // Send to your backend / Google Form / Formspark
-    // Replace this URL with your actual endpoint
     try {
       await fetch('https://formspree.io/f/xojoykko', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ reason, other, ts: new Date().toISOString() })
+        // Added details and email to the payload
+        body: JSON.stringify({ reason, details, email, ts: new Date().toISOString() })
       });
     } catch (e) {
-      // Still show thanks even if fetch fails — don't punish user for network issues
+      // Still show thanks even if fetch fails
     }
 
     document.getElementById('formSection').style.display = 'none';
